@@ -1,0 +1,159 @@
+{
+  "entities": {
+    "ClassBatch": {
+      "title": "ClassBatch",
+      "description": "A class or coaching batch created by the teacher (Ustad).",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the class or batch (1 to 80 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "createdAt", "updatedAt"]
+    },
+    "Student": {
+      "title": "Student",
+      "description": "A student enrolled in a teacher's class, with optional parent contact and compressed photo thumbnail.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "name": {
+          "type": "string",
+          "description": "Student full name (1 to 100 characters)."
+        },
+        "rollNumber": {
+          "type": "string",
+          "description": "Student roll number or ID label (1 to 30 characters)."
+        },
+        "className": {
+          "type": "string",
+          "description": "Assigned class or batch name (1 to 80 characters)."
+        },
+        "parentContact": {
+          "type": "string",
+          "description": "Optional parent phone or contact details (0 to 40 characters)."
+        },
+        "avatarColorIndex": {
+          "type": "integer",
+          "description": "Palette index (0 to 20) for fallback initials avatar."
+        },
+        "photoThumb": {
+          "type": "string",
+          "description": "Optional base64-encoded compressed JPEG avatar thumbnail (0 to 45000 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "name", "rollNumber", "className", "avatarColorIndex", "createdAt", "updatedAt"]
+    },
+    "AttendanceRecord": {
+      "title": "AttendanceRecord",
+      "description": "Daily attendance status (PRESENT, ABSENT, or LATE) for a student on a specific ISO date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "studentId": {
+          "type": "string",
+          "description": "Document ID of the student."
+        },
+        "dateIso": {
+          "type": "string",
+          "description": "ISO date in yyyy-MM-dd format."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["PRESENT", "ABSENT", "LATE"],
+          "description": "Attendance status code."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "studentId", "dateIso", "status", "createdAt", "updatedAt"]
+    },
+    "Holiday": {
+      "title": "Holiday",
+      "description": "A manual holiday (Chutti) declared by the teacher/Ustad for a specific date.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid."
+        },
+        "dateIso": {
+          "type": "string",
+          "description": "ISO date in yyyy-MM-dd format."
+        },
+        "reason": {
+          "type": "string",
+          "description": "Optional reason for the holiday/Chutti (0 to 120 characters)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": ["userId", "dateIso", "reason", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/classes/{classId}": {
+      "schema": { "$ref": "#/entities/ClassBatch" },
+      "description": "User-scoped collection of classes and batches."
+    },
+    "/users/{userId}/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "User-scoped collection of students with optional parent contact and thumbnail photo."
+    },
+    "/users/{userId}/attendance/{recordId}": {
+      "schema": { "$ref": "#/entities/AttendanceRecord" },
+      "description": "User-scoped daily attendance entries keyed by dateIso_studentId."
+    },
+    "/users/{userId}/holidays/{dateIso}": {
+      "schema": { "$ref": "#/entities/Holiday" },
+      "description": "User-scoped manual Ustad holidays (Chutti) keyed by yyyy-MM-dd."
+    }
+  }
+}

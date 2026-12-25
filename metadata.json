@@ -1,0 +1,6 @@
+{
+  "name": "Haajiri",
+  "description": "Offline-first student attendance tracker with daily reminders, weekly/monthly/yearly analytics, and local JSON backup & restore.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

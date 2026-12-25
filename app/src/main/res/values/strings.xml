@@ -1,0 +1,23 @@
+<resources>
+    <string name="app_name">Haajiri</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_attendance">Haajiri</string>
+    <string name="nav_qaida">Qaida</string>
+    <string name="nav_reports">Reports</string>
+    <string name="nav_settings">Settings</string>
+    <string name="reminder_channel_name">Daily Attendance Reminder</string>
+    <string name="reminder_channel_desc">Reminds you daily to mark student attendance if not yet recorded.</string>
+    <string name="reminder_banner_title">Time to take today\'s attendance!</string>
+    <string name="reminder_banner_subtitle">Today\'s attendance hasn\'t been recorded yet.</string>
+    <string name="action_mark_now">Mark Now</string>
+    <string name="action_take_attendance">Take Today\'s Attendance</string>
+    <string name="action_update_attendance">Update Today\'s Attendance</string>
+    <string name="action_add_student">Add Student</string>
+    <string name="action_save_attendance">Save Attendance</string>
+    <string name="action_export_backup">Export Backup (.json)</string>
+    <string name="action_restore_backup">Restore from Backup</string>
+    <string name="action_export_csv">CSV</string>
+    <string name="action_export_pdf">Export PDF</string>
+    <string name="widget_name">Haajiri Today</string>
+    <string name="widget_description">Shows today\'s Present, Absent, and Late counts with 1-tap attendance launch.</string>
+</resources>
