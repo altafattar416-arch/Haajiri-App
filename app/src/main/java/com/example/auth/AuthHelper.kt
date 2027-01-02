@@ -37,7 +37,11 @@ fun attemptAutoSignIn(
     onUnauthenticated: () -> Unit,
     scope: CoroutineScope
 ) {
-    if (Firebase.auth.currentUser != null) {
+    if (runCatching { com.google.firebase.FirebaseApp.getApps(context.applicationContext).isNotEmpty() }.getOrDefault(false).not()) {
+        onUnauthenticated()
+        return
+    }
+    if (runCatching { Firebase.auth.currentUser != null }.getOrDefault(false)) {
         onAuthSuccess()
         return
     }
@@ -128,7 +132,7 @@ fun signOutGoogle(
             } catch (e: Exception) {
                 Log.w("Auth", "Failed to clear credential state: ${e.message}")
             } finally {
-                Firebase.auth.signOut()
+                runCatching { Firebase.auth.signOut() }
                 onSignOutComplete()
             }
         }

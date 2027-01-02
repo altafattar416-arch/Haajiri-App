@@ -1,5 +1,6 @@
 package com.example.data.repository
 
+import com.example.data.model.AttendanceSession
 import com.example.data.model.AttendanceStatus
 import com.example.data.model.BackupAttendanceRecord
 import com.example.data.model.BackupHoliday
@@ -50,6 +51,7 @@ class BackupManager {
                             put("dateIso", rec.dateIso)
                             put("status", rec.status)
                             if (rec.note.isNotBlank()) put("note", rec.note)
+                            if (rec.session.isNotBlank()) put("session", rec.session)
                         }
                     )
                 }
@@ -270,12 +272,15 @@ class BackupManager {
                 val dateIso = normalizeDateIso(recObj.optCleanString("dateIso", "date", "day", "date_iso")) ?: continue
                 val status = normalizeAttendanceStatus(recObj.optCleanString("status", "attendanceStatus", "mark", "state")) ?: continue
                 val note = recObj.optCleanString("note", "reason", "remark", "comment").take(160)
+                val session = AttendanceSession.fromCode(recObj.optCleanString("session", "shift", "period"))
+                val recKey = session.recordId(dateIso, resolvedId)
 
-                dedup["${dateIso}_$resolvedId"] = BackupAttendanceRecord(
+                dedup[recKey] = BackupAttendanceRecord(
                     studentId = resolvedId,
                     dateIso = dateIso,
                     status = status.code,
-                    note = note
+                    note = note,
+                    session = if (session == AttendanceSession.MORNING) "" else session.code
                 )
             }
         }

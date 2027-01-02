@@ -1,15 +1,31 @@
 package com.example
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CloudOff
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,6 +41,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.credentials.CredentialManager
 import com.example.auth.AuthScreen
@@ -36,6 +54,7 @@ import com.example.ui.HaajiriApp
 import com.example.ui.theme.HaajiriAppTheme
 import com.example.util.PhotoUtils
 import com.google.firebase.Firebase
+import com.google.firebase.FirebaseApp
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.auth
 import com.google.firebase.firestore.FirebaseFirestore
@@ -46,6 +65,13 @@ import kotlinx.coroutines.tasks.await
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
+private fun isFirebaseReady(context: Context): Boolean {
+    val appCtx = context.applicationContext
+    return runCatching {
+        FirebaseApp.getApps(appCtx).isNotEmpty() || FirebaseApp.initializeApp(appCtx) != null
+    }.getOrDefault(false)
+}
+
 class MainActivity : ComponentActivity() {
 
     private var openAttendanceTrigger by mutableIntStateOf(0)
@@ -53,8 +79,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        ReminderScheduler.ensureChannel(this)
-        handleNotificationIntent(intent)
+        runCatching { ReminderScheduler.ensureChannel(this) }
+        runCatching { handleNotificationIntent(intent) }
 
         setContent {
             HaajiriAuthRoot(openAttendanceTrigger = openAttendanceTrigger)
@@ -64,7 +90,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        handleNotificationIntent(intent)
+        runCatching { handleNotificationIntent(intent) }
     }
 
     private fun handleNotificationIntent(intent: Intent?) {
@@ -80,11 +106,22 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun HaajiriAuthRoot(openAttendanceTrigger: Int) {
     val context = LocalContext.current
+    val firebaseReady = remember(context) { isFirebaseReady(context) }
+
+    if (!firebaseReady) {
+        HaajiriAppTheme {
+            FirebaseConfigMissingScreen()
+        }
+        return
+    }
+
     val scope = rememberCoroutineScope()
     val credentialManager = remember(context) { CredentialManager.create(context) }
     val prefsRepo = remember(context) { PreferencesRepository(context.applicationContext) }
 
-    var currentUser by remember { mutableStateOf(Firebase.auth.currentUser) }
+    var currentUser by remember {
+        mutableStateOf(runCatching { Firebase.auth.currentUser }.getOrNull())
+    }
     var isSigningOut by remember { mutableStateOf(false) }
     var justSignedOut by remember { mutableStateOf(false) }
     var authSessionNonce by remember { mutableIntStateOf(0) }
@@ -97,9 +134,9 @@ private fun HaajiriAuthRoot(openAttendanceTrigger: Int) {
             }
             currentUser = nextUser
         }
-        Firebase.auth.addAuthStateListener(listener)
+        runCatching { Firebase.auth.addAuthStateListener(listener) }
         onDispose {
-            Firebase.auth.removeAuthStateListener(listener)
+            runCatching { Firebase.auth.removeAuthStateListener(listener) }
         }
     }
 
@@ -134,7 +171,7 @@ private fun HaajiriAuthRoot(openAttendanceTrigger: Int) {
                     onAuthSuccess = {
                         justSignedOut = false
                         authSessionNonce += 1
-                        currentUser = Firebase.auth.currentUser
+                        currentUser = runCatching { Firebase.auth.currentUser }.getOrNull()
                     }
                 )
             }
@@ -150,13 +187,11 @@ private fun HaajiriAuthRoot(openAttendanceTrigger: Int) {
                     userEmail = signedInUser.email.orEmpty(),
                     onSignOut = {
                         if (isSigningOut) return@HaajiriApp
-                        // 1. Unmount HaajiriApp first so Firestore listeners detach cleanly before signOut
                         isSigningOut = true
                         justSignedOut = true
                         PhotoUtils.clearCache()
                         scope.launch {
                             withContext(NonCancellable) {
-                                // Flush any pending cloud writes (short timeout so offline sign-out never hangs)
                                 runCatching {
                                     val dbId = context.applicationContext.getString(R.string.firestore_database_id)
                                     withTimeoutOrNull(1_500L) {
@@ -179,6 +214,90 @@ private fun HaajiriAuthRoot(openAttendanceTrigger: Int) {
                     },
                     openAttendanceTrigger = openAttendanceTrigger
                 )
+            }
+        }
+    }
+}
+
+@Composable
+private fun FirebaseConfigMissingScreen() {
+    Surface(
+        modifier = Modifier.fillMaxSize(),
+        color = MaterialTheme.colorScheme.background
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .windowInsetsPadding(WindowInsets.safeDrawing)
+                .padding(24.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 460.dp)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    modifier = Modifier.size(72.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Icon(
+                            imageVector = Icons.Rounded.CloudOff,
+                            contentDescription = "Cloud setup missing",
+                            tint = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(34.dp)
+                        )
+                    }
+                }
+
+                Text(
+                    text = "Haajiri Cloud Setup Pending",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    textAlign = TextAlign.Center
+                )
+
+                Text(
+                    text = "Is GitHub APK build mein Firebase config file (google-services.json) shaamil nahi thi. Isliye Google Login aur Cloud Data sync abhi ruk gaya hai.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center
+                )
+
+                Surface(
+                    shape = RoundedCornerShape(18.dp),
+                    color = MaterialTheme.colorScheme.surface,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Theek karne ke 3 aasan steps:",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.Bold
+                        )
+                        Text(
+                            text = "1. GitHub repo → Settings → Secrets and variables → Actions kholein.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            text = "2. New repository secret banayein: Name = GOOGLE_SERVICES_JSON, Value = app/google-services.json ka poora text paste karein.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                        Text(
+                            text = "3. Optional (same signature ke liye): DEBUG_KEYSTORE_BASE64 secret mein debug.keystore.base64 ka text paste karein, phir Actions se naya APK build chalayein.",
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
             }
         }
     }

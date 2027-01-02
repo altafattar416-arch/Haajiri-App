@@ -1778,7 +1778,8 @@ class HaajiriRepository(
                     studentId = it.studentId,
                     dateIso = it.dateIso,
                     status = it.status,
-                    note = it.note
+                    note = it.note,
+                    session = it.session
                 )
             },
             holidays = holidays.map {
@@ -1911,13 +1912,15 @@ class HaajiriRepository(
                 val cleanDate = rec.dateIso.trim()
                 if (!cleanDate.matches(dateRegex)) return@forEach
                 val normalizedStatus = AttendanceStatus.fromCode(rec.status)?.code ?: return@forEach
-                val recId = "${cleanDate}_${targetStudentId}"
+                val session = AttendanceSession.fromCode(rec.session)
+                val recId = session.recordId(cleanDate, targetStudentId)
                 val ref = attendanceCol(uid).document(recId)
                 val cleanNote = rec.note.trim().take(160)
                 if (recId in existingRecSet) {
                     updateOps[ref.path] = ref to buildMap<String, Any> {
                         put("status", normalizedStatus)
                         if (cleanNote.isNotEmpty()) put("note", cleanNote)
+                        if (session != AttendanceSession.MORNING) put("session", session.code)
                         put("updatedAt", FieldValue.serverTimestamp())
                     }
                 } else {
@@ -1927,6 +1930,7 @@ class HaajiriRepository(
                         put("dateIso", cleanDate)
                         put("status", normalizedStatus)
                         if (cleanNote.isNotEmpty()) put("note", cleanNote)
+                        if (session != AttendanceSession.MORNING) put("session", session.code)
                         put("createdAt", FieldValue.serverTimestamp())
                         put("updatedAt", FieldValue.serverTimestamp())
                     }
