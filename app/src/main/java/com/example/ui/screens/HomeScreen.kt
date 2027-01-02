@@ -39,7 +39,6 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
-import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -1182,11 +1181,11 @@ fun HomeScreen(
                         modifier = Modifier.fillMaxWidth()
                     )
                     ClassroomToolTile(
-                        title = tr("Jannat Garden & Lucky Spin", "جنت باغ اور لکی اسپن"),
-                        subtitle = tr("Growing Tree • Leagues • Shield • Mystery Wheel", "پودا • لیگ • شیلڈ • لکی اسپن وہیل"),
-                        icon = Icons.Rounded.Park,
-                        accent = Color(0xFFDB2777),
-                        containerColor = Color(0xFFFDF2F8),
+                        title = tr("Shabash Stars & Leaderboard", "شاباش ستارے اور رینکنگ"),
+                        subtitle = tr("Top 3 Champions • Lucky Inam • Parent Mubarak", "ٹاپ ۳ ستارے • لکی انعام • والدین کو مبارکباد"),
+                        icon = Icons.Rounded.EmojiEvents,
+                        accent = Color(0xFFB45309),
+                        containerColor = Color(0xFFFFFBEB),
                         onClick = onOpenStarBoard,
                         testTag = "home_tool_jannat_garden",
                         modifier = Modifier.fillMaxWidth()
