@@ -636,6 +636,7 @@ fun HaajiriApp(
                                     onOpenExamResults = { showExamResults = true },
                                     onOpenSabaqTracker = { showSabaqTracker = true },
                                     onOpenAutoAwards = { showAutoAwardsSheet = true },
+                                    onOpenStarBoard = { showStarBoardSheet = true },
                                     onOpenLeaveRegister = { showLeaveRequestsSheet = true },
                                     onOpenQaidaKids = { navigateToTab(ROUTE_QAIDA) },
                                     onOpenTimetable = { showTimetableSheet = true },
@@ -1113,14 +1114,17 @@ fun HaajiriApp(
                 )
             }
 
-            // Live Class Star Points Board
+            // Jannat Garden & Rewards Hub (Upgraded Live Class Star Board)
             if (showStarBoardSheet) {
                 StarBoardSheet(
                     wallets = autoAwardsBundle.starWallets,
                     classes = uiState.availableClasses,
                     instituteProfile = uiState.preferences.instituteProfile,
                     onShowMessage = { msg -> viewModel.emitMessage(msg) },
-                    onDismiss = { showStarBoardSheet = false }
+                    onDismiss = { showStarBoardSheet = false },
+                    attendanceRecords = uiState.allAttendance,
+                    holidays = uiState.holidays,
+                    todayIso = uiState.todayIso
                 )
             }
 

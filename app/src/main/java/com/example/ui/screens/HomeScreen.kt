@@ -39,6 +39,7 @@ import androidx.compose.material.icons.rounded.Insights
 import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.NotificationsActive
+import androidx.compose.material.icons.rounded.Park
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.PersonAdd
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -130,6 +131,7 @@ fun HomeScreen(
     onOpenTimetable: () -> Unit = {},
     onOpenTeacherDiary: () -> Unit = {},
     onOpenAutoAwards: () -> Unit = {},
+    onOpenStarBoard: () -> Unit = {},
     onOpenLeaveRegister: () -> Unit = {},
     onOpenQaidaKids: () -> Unit = {},
     onPickCustomAlarmAudio: () -> Unit = {},
@@ -1177,6 +1179,16 @@ fun HomeScreen(
                         containerColor = Color(0xFFECFDF5),
                         onClick = onOpenQaidaKids,
                         testTag = "home_tool_qaida_kids",
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    ClassroomToolTile(
+                        title = tr("Jannat Garden & Lucky Spin", "جنت باغ اور لکی اسپن"),
+                        subtitle = tr("Growing Tree • Leagues • Shield • Mystery Wheel", "پودا • لیگ • شیلڈ • لکی اسپن وہیل"),
+                        icon = Icons.Rounded.Park,
+                        accent = Color(0xFFDB2777),
+                        containerColor = Color(0xFFFDF2F8),
+                        onClick = onOpenStarBoard,
+                        testTag = "home_tool_jannat_garden",
                         modifier = Modifier.fillMaxWidth()
                     )
                     Row(
